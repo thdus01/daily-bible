@@ -102,6 +102,8 @@ export default function Settings({ data, setData, today, sync }) {
           {data.round + 1}번째 통독 시작
         </button>
       </section>
+
+      <p className="mt-6 text-center text-sm text-muted">매일 성경읽기 버전 {__APP_VERSION__}</p>
     </>
   )
 }

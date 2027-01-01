@@ -15,6 +15,10 @@ http://localhost:5173 에서 열립니다. 배포용 파일은 `npm run build`�
 
 `main` 브랜치에 올리면 Vercel이 자동으로 배포합니다. DB 구조를 바꿨을 때는 `supabase/setup.sql`을 SQL Editor에서 따로 실행해야 합니다.
 
+## 버전
+
+번호는 `package.json`에서 관리하고 설정 화면 아래에 표시됩니다. 새로 올릴 때는 번호를 바꾸고 `CHANGELOG.md`에 바뀐 점을 적은 뒤, 배포를 확인하고 `v1.1.0`처럼 태그를 답니다.
+
 ## 기록 저장
 
 - 기기 안 두 곳(localStorage, IndexedDB)에 저장하고, 최근 30일의 사본을 보관합니다.
