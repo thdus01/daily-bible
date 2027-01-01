@@ -1,14 +1,14 @@
-import { Mark } from './ui.jsx'
+import { Icon, Mark } from './ui.jsx'
 import { MARKS } from './lib/schedule.js'
 
 // 오늘 화면의 밤 풍경. 오늘 분량을 읽을수록 달이 떠오릅니다.
-export default function Hero({ date, dayLabel, title, done, total, mark, message }) {
+export default function Hero({ date, dayLabel, title, done, total, mark, daily, message }) {
   const ratio = total ? done / total : 0
   const full = total > 0 && done === total
   return (
     <section className="hero relative -mx-5 overflow-hidden rounded-b-[2rem] text-white sm:mx-0 sm:rounded-[2rem]">
       <svg aria-hidden="true" className="absolute inset-x-0 top-0 h-3/5 w-full" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" fill="#fff">
-        {STARS.map(([x, y, r, o]) => <circle key={x} cx={x} cy={y} r={r} opacity={o} />)}
+        {STARS.filter(([x, y]) => !daily || x > 300 || y < 40).map(([x, y, r, o]) => <circle key={x} cx={x} cy={y} r={r} opacity={o} />)}
       </svg>
       <span aria-hidden="true" className={`moon ${full ? 'moon-full' : ''}`} style={{ bottom: `${14 + ratio * 48}%` }} />
       <svg aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[46%] w-full" viewBox="0 0 400 120" preserveAspectRatio="none">
@@ -25,7 +25,14 @@ export default function Hero({ date, dayLabel, title, done, total, mark, message
             <Mark type={mark} onDark />{MARKS[mark].about}
           </p>
         )}
-        <div className="mt-auto pt-14">
+        {daily && (
+          <a href={daily.url} target="_blank" rel="noreferrer" aria-label={`오늘의 성구 ${daily.ref}, 성구와 해설 읽기`} className="mt-4 -mb-1 block w-fit max-w-[78%] rounded-lg py-1 focus-visible:!outline-white">
+            <span className="block text-[13px] font-semibold text-moonlight">오늘의 성구</span>
+            <span className="mt-0.5 block font-serif text-[19px] leading-snug">{daily.ref}</span>
+            <span className="mt-1.5 flex items-center gap-0.5 text-[13px] font-semibold text-moonlight">성구와 해설 읽기<Icon name="right" className="size-4" /></span>
+          </a>
+        )}
+        <div className={`mt-auto ${daily ? 'pt-7' : 'pt-14'}`}>
           <p className="text-sm font-medium" aria-live="polite">{message}</p>
           {total > 0 && (
             <div aria-hidden="true" className="mt-2.5 flex gap-1.5">

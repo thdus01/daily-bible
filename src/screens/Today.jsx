@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { addDays, fromISO, longDate, streakOf, WEEK } from '../lib/dates.js'
 import { countChapters, jwUrlOf, parseKey, TOTAL, unitOf } from '../lib/bible.js'
+import { dailyText } from '../lib/daily.js'
 import { dateOf, dayTitle, indexOn, itemLabel, SCHEDULE, unreadOf } from '../lib/schedule.js'
 import { readKeys, toggleChapter, unreadKeys } from '../lib/store.js'
 import { canShare, download, needsBackup, share, snooze } from '../lib/backup.js'
@@ -87,6 +88,7 @@ export default function Today({ data, setData, today, writeNote }) {
         done={plan ? plan.keys.length - left : 0}
         total={plan ? plan.keys.length : 0}
         mark={plan?.mark}
+        daily={dailyText(today)}
         message={message}
       />
       <div className="mt-5" />

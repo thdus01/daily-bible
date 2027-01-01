@@ -83,6 +83,7 @@
   --color-mark-blue: var(--mark-blue);
   --color-mark-red-on: var(--mark-red-on);
   --color-mark-blue-on: var(--mark-blue-on);
+  --color-moonlight: #ffe0a0;
   --font-sans: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
   --font-serif: 'Gowun Batang', 'Nanum Myeongjo', AppleMyungjo, Batang, serif;
 }
