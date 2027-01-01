@@ -11,6 +11,10 @@ npm run dev
 
 http://localhost:5173 에서 열립니다. 배포용 파일은 `npm run build`로 만듭니다.
 
+## 배포
+
+`main` 브랜치에 올리면 Vercel이 자동으로 배포합니다. DB 구조를 바꿨을 때는 `supabase/setup.sql`을 SQL Editor에서 따로 실행해야 합니다.
+
 ## 기록 저장
 
 - 기기 안 두 곳(localStorage, IndexedDB)에 저장하고, 최근 30일의 사본을 보관합니다.
