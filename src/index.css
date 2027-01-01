@@ -1,0 +1,129 @@
+@import 'tailwindcss';
+
+:root {
+  --bg: #f2f5fb;
+  --surface: #ffffff;
+  --ink: #13203a;
+  --muted: #566380;
+  --line: #dce3f0;
+  --accent: #24437e;
+  --accent-ink: #ffffff;
+  --soft: #e6edf9;
+  --danger: #a8322b;
+  --mark-red: #cc1216;
+  --mark-blue: #0a86d8;
+  --mark-red-on: #ff9c94;
+  --mark-blue-on: #7cc8ff;
+  --sky-1: #172a56;
+  --sky-2: #3a5fa6;
+  --hill-1: #2f5090;
+  --hill-2: #213c72;
+  --hill-3: #172b57;
+  --shadow: 0 1px 2px rgb(19 32 58 / 0.05), 0 8px 24px -12px rgb(19 32 58 / 0.18);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #0a1326;
+    --surface: #121f3d;
+    --ink: #e8eef9;
+    --muted: #a2b0cb;
+    --line: #25365b;
+    --accent: #a9c4f5;
+    --accent-ink: #0b1a36;
+    --soft: #1c2d54;
+    --danger: #ff9d92;
+    --mark-red: #ff6b64;
+    --mark-blue: #45b4ff;
+    --mark-red-on: #b80f14;
+    --mark-blue-on: #0664a8;
+    --sky-1: #111f43;
+    --sky-2: #2f5196;
+    --hill-1: #274580;
+    --hill-2: #1b3264;
+    --hill-3: #132448;
+    --shadow: none;
+  }
+}
+
+/* claude.ai에서 테마를 직접 고른 경우 */
+:root[data-theme='dark'] {
+  --bg: #0a1326;
+  --surface: #121f3d;
+  --ink: #e8eef9;
+  --muted: #a2b0cb;
+  --line: #25365b;
+  --accent: #a9c4f5;
+  --accent-ink: #0b1a36;
+  --soft: #1c2d54;
+  --danger: #ff9d92;
+  --mark-red: #ff6b64;
+  --mark-blue: #45b4ff;
+  --mark-red-on: #b80f14;
+  --mark-blue-on: #0664a8;
+  --sky-1: #111f43;
+  --sky-2: #2f5196;
+  --hill-1: #274580;
+  --hill-2: #1b3264;
+  --hill-3: #132448;
+  --shadow: none;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-soft: var(--soft);
+  --color-danger: var(--danger);
+  --color-mark-red: var(--mark-red);
+  --color-mark-blue: var(--mark-blue);
+  --color-mark-red-on: var(--mark-red-on);
+  --color-mark-blue-on: var(--mark-blue-on);
+  --font-sans: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
+  --font-serif: 'Gowun Batang', 'Nanum Myeongjo', AppleMyungjo, Batang, serif;
+}
+
+@layer base {
+  html { color-scheme: light dark; }
+  html[data-theme='light'] { color-scheme: light; }
+  html[data-theme='dark'] { color-scheme: dark; }
+  body { @apply bg-bg text-ink font-sans antialiased; word-break: keep-all; overflow-wrap: anywhere; }
+  button, select { cursor: pointer; }
+  button:disabled { cursor: default; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+}
+
+@layer components {
+  .card { @apply rounded-2xl bg-surface; box-shadow: var(--shadow); }
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-soft px-4 text-sm font-semibold text-accent transition-opacity hover:opacity-80 disabled:opacity-40; }
+  .btn-primary { @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-accent px-5 text-sm font-semibold text-accent-ink transition-opacity hover:opacity-90 disabled:opacity-40; }
+  .icon-btn { @apply inline-flex size-11 shrink-0 items-center justify-center rounded-full text-accent hover:bg-soft disabled:opacity-35; }
+  .field { @apply min-h-12 w-full rounded-xl border border-line bg-surface px-3.5 py-2 text-base text-ink placeholder:text-muted; }
+  .label { @apply mb-2 block text-sm font-semibold; }
+  /* 노트를 쓰는 칸: 종이에 쓰듯 테두리 없이 */
+  .note-input { @apply block w-full bg-transparent text-base text-ink outline-none placeholder:text-muted; }
+  .note-section { @apply block cursor-text scroll-mt-20 border-t border-line px-5 pt-4 pb-3 transition-colors; }
+  .note-section textarea { @apply mt-2 scroll-mt-28; }
+  .note-section:focus-within { box-shadow: inset 3px 0 0 var(--accent); }
+  .title { @apply font-serif text-3xl font-bold; }
+
+  .hero { background: linear-gradient(to bottom, var(--sky-1), var(--sky-2)); }
+  .moon {
+    position: absolute;
+    right: 6%;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 9999px;
+    background: #f4f7ff;
+    box-shadow: 0 0 32px 4px rgb(190 212 255 / 0.35);
+    transition: bottom 0.9s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.9s;
+  }
+  .moon-full { box-shadow: 0 0 56px 18px rgb(200 220 255 / 0.5); }
+  @media (prefers-reduced-motion: reduce) {
+    .moon { transition: none; }
+  }
+}

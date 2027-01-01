@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "매일 성경읽기",
+  "short_name": "성경읽기",
+  "description": "1년 계획표에 따라 성경을 읽고 연구 노트를 적는 앱",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#111f43",
+  "theme_color": "#111f43",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
