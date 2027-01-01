@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BOOKS, parseKey } from '../lib/bible.js'
+import { BOOKS, chaptersOf, labelOf, parseKey } from '../lib/bible.js'
 import { indexOn, SCHEDULE } from '../lib/schedule.js'
 import { NOTE_FIELDS } from '../lib/store.js'
 import { Icon } from '../ui.jsx'
@@ -15,7 +15,7 @@ export default function Notes({ data, today, writeNote, editNote }) {
     (n) =>
       (!book || n.book === book) &&
       (!researchOnly || n.research.trim()) &&
-      (!q || [refOf(n), n.title, ...NOTE_FIELDS.map((f) => n[f.id])].join('\n').toLowerCase().includes(q)),
+      (!q || [refOf(n), ...chaptersOf(n).map((c) => labelOf(n.book, c)), n.title, ...NOTE_FIELDS.map((f) => n[f.id])].join('\n').toLowerCase().includes(q)),
   )
   const usedBooks = BOOKS.filter((b) => b.id === book || data.notes.some((n) => n.book === b.id))
 

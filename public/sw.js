@@ -1,5 +1,5 @@
 // 인터넷이 없어도 앱이 열리도록 파일을 보관합니다. 읽은 기록은 여기서 다루지 않습니다.
-const CACHE = 'bible-reading-v1'
+const CACHE = 'bible-reading-v2'
 const FONT_HOSTS = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com']
 
 self.addEventListener('install', (event) => {

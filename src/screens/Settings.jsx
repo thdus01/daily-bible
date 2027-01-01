@@ -6,6 +6,7 @@ import { fullDate, isDate } from '../lib/dates.js'
 import { countChapters } from '../lib/bible.js'
 import { endDate, SCHEDULE } from '../lib/schedule.js'
 import { IS_CLOUD, normalize, startNewRound } from '../lib/store.js'
+import { DateField } from '../ui.jsx'
 import { canShare, download, lastBackup, share } from '../lib/backup.js'
 import { keepBefore } from '../lib/vault.js'
 
@@ -50,10 +51,8 @@ export default function Settings({ data, setData, today, sync }) {
         </p>
         <label className="mt-4 block max-w-60">
           <span className="label">시작일</span>
-          <input
-            type="date"
+          <DateField
             required
-            className="field"
             value={startDate}
             onChange={(e) => {
               const value = e.target.value

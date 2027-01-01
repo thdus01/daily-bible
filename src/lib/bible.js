@@ -25,7 +25,9 @@ export const PSALM_119 = '19-119'
 export const countChapters = (keys) => keys.filter((k) => k !== HALF_KEY).length
 export const bookOf = (id) => BOOKS[id - 1]
 export const unitOf = (id) => (id === 19 ? '편' : '장')
-export const labelOf = (id, chapter) => `${bookOf(id).name} ${chapter}${unitOf(id)}`
+export const labelOf = (id, chapter, to) => `${bookOf(id).name} ${chapter}${to ? `~${to}` : ''}${unitOf(id)}`
+// 노트에 담긴 모든 장. chapterTo는 여러 장을 고른 노트에만 있습니다.
+export const chaptersOf = (n) => Array.from({ length: (n.chapterTo || n.chapter) - n.chapter + 1 }, (_, i) => n.chapter + i)
 
 export const ALL_KEYS = BOOKS.flatMap((b) =>
   Array.from({ length: b.chapters }, (_, i) => keyOf(b.id, i + 1)),

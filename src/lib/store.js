@@ -46,6 +46,7 @@ export function normalize(raw) {
       date: n.date,
       book: Number(n.book),
       chapter: Number(n.chapter),
+      ...(Number.isInteger(n.chapterTo) && n.chapterTo > n.chapter && isKey(keyOf(n.book, n.chapterTo)) && { chapterTo: n.chapterTo }),
       verse: str(n.verse),
       title: str(n.title),
       ...Object.fromEntries(NOTE_FIELDS.map((f) => [f.id, str(n[f.id])])),
@@ -275,12 +276,15 @@ export const startNewRound = (data, today) => ({
   settings: { ...data.settings, startDate: today },
 })
 
-export const saveNote = (data, { isNew, ...note }) => ({
-  ...data,
-  notes: data.notes.some((n) => n.id === note.id)
-    ? data.notes.map((n) => (n.id === note.id ? note : n))
-    : [note, ...data.notes],
-})
+export const saveNote = (data, draft) => {
+  const [note] = normalize({ notes: [draft] }).notes
+  return {
+    ...data,
+    notes: data.notes.some((n) => n.id === note.id)
+      ? data.notes.map((n) => (n.id === note.id ? note : n))
+      : [note, ...data.notes],
+  }
+}
 
 export const newNote = (date, book = 1, chapter = 1) => ({
   id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,

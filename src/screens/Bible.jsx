@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { ask } from '../Confirm.jsx'
-import { bookOf, jwUrl, keyOf, labelOf, SECTIONS, unitOf } from '../lib/bible.js'
+import { bookOf, chaptersOf, jwUrl, keyOf, labelOf, SECTIONS, unitOf } from '../lib/bible.js'
 import { isDate } from '../lib/dates.js'
 import { clearBook, markBookPast, toggleWhole } from '../lib/store.js'
-import { Icon, NoteCorner } from '../ui.jsx'
+import { DateField, Icon, NoteCorner } from '../ui.jsx'
 import NoteList from './NoteList.jsx'
 
 const countRead = (data, book) => {
@@ -56,7 +56,7 @@ function Book({ data, setData, today, writeNote, editNote, book, onBack }) {
   const unit = unitOf(book.id)
   const n = countRead(data, book)
   const notes = data.notes.filter((x) => x.book === book.id)
-  const noted = new Set(notes.map((x) => x.chapter))
+  const noted = new Set(notes.flatMap(chaptersOf))
   const validDate = isDate(date) && date <= today ? date : today
 
   return (
@@ -67,7 +67,7 @@ function Book({ data, setData, today, writeNote, editNote, book, onBack }) {
 
       <label className="mb-4 flex flex-wrap items-center gap-3 text-sm">
         <span className="font-semibold">읽은 날짜</span>
-        <input type="date" value={date} max={today} onChange={(e) => setDate(e.target.value)} className="field !w-auto" />
+        <DateField value={date} max={today} onChange={(e) => setDate(e.target.value)} className="!w-44" />
       </label>
 
       <div className="grid grid-cols-5 gap-2 sm:grid-cols-8">

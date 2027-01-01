@@ -67,3 +67,12 @@ export const percent = (value, max) => {
   const p = (value / max) * 100
   return p > 0 && p < 1 ? p.toFixed(1) : Math.floor(p)
 }
+
+// 아이폰은 날짜 칸의 여백을 너비에 더해 밖으로 밀려나므로, 테두리와 여백은 바깥 상자에 둡니다.
+export function DateField({ className = '', ...props }) {
+  return (
+    <span className={`field date-field ${className}`}>
+      <input type="date" {...props} />
+    </span>
+  )
+}

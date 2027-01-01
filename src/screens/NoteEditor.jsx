@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Icon } from '../ui.jsx'
+import { DateField, Icon } from '../ui.jsx'
 import { ask } from '../Confirm.jsx'
 import { BOOKS, bookOf, jwUrl, labelOf, unitOf } from '../lib/bible.js'
 import { fullDate, isDate } from '../lib/dates.js'
@@ -43,8 +43,11 @@ export default function NoteEditor({ draft, original, today, setDraft, onClose, 
   const first = useRef(null)
   const asking = useRef(false)
   const set = (patch) => setDraft((d) => ({ ...d, ...patch }))
+  // 절은 한 장만 고른 노트에만 적습니다.
+  const setChapters = (chapter, to) => set(to > chapter ? { chapter, chapterTo: to, verse: '' } : { chapter, chapterTo: undefined })
+  const last = bookOf(draft.book).chapters
   const empty = TEXT.every((k) => !draft[k].trim())
-  const dirty = original ? Object.keys(original).some((k) => original[k] !== draft[k]) : !empty
+  const dirty = original ? [...Object.keys(original), 'chapterTo'].some((k) => original[k] !== draft[k]) : !empty
 
   const back = async () => {
     if (!dirty) return onClose()
@@ -87,26 +90,32 @@ export default function NoteEditor({ draft, original, today, setDraft, onClose, 
       </div>
 
       {placing && (
-        <div id="note-place" className="card mt-4 grid grid-cols-2 gap-3 p-4 sm:grid-cols-4">
+        <div id="note-place" className="card mt-4 grid grid-cols-2 gap-3 p-4 sm:grid-cols-3">
           <label className="col-span-2 sm:col-span-1">
             <span className="label">책</span>
-            <select className="field" value={draft.book} onChange={(e) => set({ book: Number(e.target.value), chapter: 1, verse: '' })}>
+            <select className="field" value={draft.book} onChange={(e) => set({ book: Number(e.target.value), chapter: 1, chapterTo: undefined, verse: '' })}>
               {BOOKS.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
             </select>
           </label>
           <label>
-            <span className="label">{unitOf(draft.book)}</span>
-            <select className="field" value={draft.chapter} onChange={(e) => set({ chapter: Number(e.target.value) })}>
-              {Array.from({ length: bookOf(draft.book).chapters }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
+            <span className="label">시작 {unitOf(draft.book)}</span>
+            <select className="field" value={draft.chapter} onChange={(e) => setChapters(Number(e.target.value), draft.chapterTo)}>
+              {Array.from({ length: last }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
+            </select>
+          </label>
+          <label>
+            <span className="label">끝 {unitOf(draft.book)}</span>
+            <select className="field" value={draft.chapterTo || draft.chapter} onChange={(e) => setChapters(draft.chapter, Number(e.target.value))}>
+              {Array.from({ length: last - draft.chapter + 1 }, (_, i) => <option key={i} value={draft.chapter + i}>{draft.chapter + i}</option>)}
             </select>
           </label>
           <label>
             <span className="label">절 (선택)</span>
-            <input className="field" placeholder="예: 3-5" value={draft.verse} onChange={(e) => set({ verse: e.target.value })} />
+            <input className="field disabled:opacity-50" disabled={!!draft.chapterTo} placeholder={draft.chapterTo ? `한 ${unitOf(draft.book)}일 때만` : '예: 3-5'} value={draft.verse} onChange={(e) => set({ verse: e.target.value })} />
           </label>
-          <label className="col-span-2 sm:col-span-1">
+          <label>
             <span className="label">날짜</span>
-            <input type="date" required max={today} className="field" value={draft.date} onChange={(e) => isDate(e.target.value) && set({ date: e.target.value })} />
+            <DateField required max={today} value={draft.date} onChange={(e) => isDate(e.target.value) && set({ date: e.target.value })} />
           </label>
         </div>
       )}
