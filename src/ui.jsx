@@ -49,6 +49,29 @@ export function Mark({ type, onFill = false, onDark = false, className = 'size-3
   )
 }
 
+// 몇 가지 중 하나를 고르는 탭. options: [id, 이름, 개수(선택)]
+export const Segments = ({ label, options, value, onChange, className = '' }) => (
+  <div role="group" aria-label={label} className={`flex rounded-full bg-soft p-1 ${className}`}>
+    {options.map(([id, name, count]) => (
+      <button
+        key={id}
+        aria-pressed={value === id}
+        onClick={() => onChange(id)}
+        className={`min-h-11 flex-1 rounded-full px-1 text-sm ${value === id ? 'bg-surface font-bold text-accent shadow-sm' : 'text-muted hover:text-ink'}`}
+      >
+        {name}{count !== undefined && <span className="font-normal tabular-nums"> {count}</span>}
+      </button>
+    ))}
+  </div>
+)
+
+// 오늘의 성구에 쓴 노트라는 표시
+export const DailyBadge = () => (
+  <span className="flex w-fit shrink-0 items-center gap-1.5 rounded-full bg-soft px-2.5 py-1 text-xs font-semibold text-accent">
+    <Icon name="today" className="size-3.5" />오늘의 성구
+  </span>
+)
+
 // 노트가 있다는 표시(오른쪽 위 접힌 모서리)
 export const NoteCorner = () => (
   <span aria-hidden="true" className="absolute top-1 right-1 size-2 bg-current [clip-path:polygon(0_0,100%_0,100%_100%)]" />

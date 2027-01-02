@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useToday } from './lib/dates.js'
-import { IS_CLOUD, newNote, saveNote, useDraft, useStore } from './lib/store.js'
+import { dailyOf } from './lib/daily.js'
+import { IS_CLOUD, newDailyNote, newNote, saveNote, useDraft, useStore } from './lib/store.js'
 import { ConfirmHost } from './Confirm.jsx'
 import { Icon } from './ui.jsx'
 import Today from './screens/Today.jsx'
@@ -33,6 +34,8 @@ export default function App({ restored }) {
     setDraft(note)
     window.scrollTo(0, 0)
   }
+  // 그날의 성구 노트가 이미 있으면 이어서 씁니다.
+  const writeDaily = (daily) => editNote(data.notes.find((n) => dailyOf(n) === daily.date) || newDailyNote(daily))
   const closeNote = () => {
     setDraft(null)
     // 노트를 열 때 더해 둔 방문 기록을 되돌립니다.
@@ -43,7 +46,7 @@ export default function App({ restored }) {
     setBookId(null)
     window.scrollTo(0, 0)
   }
-  const props = { data, setData, today, writeNote, editNote }
+  const props = { data, setData, today, writeNote, writeDaily, editNote }
 
   if (!data) {
     return (

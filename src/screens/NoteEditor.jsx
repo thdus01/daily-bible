@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { DateField, Icon } from '../ui.jsx'
+import { DailyBadge, DateField, Icon } from '../ui.jsx'
 import { ask } from '../Confirm.jsx'
 import { BOOKS, bookOf, jwUrl, labelOf, unitOf } from '../lib/bible.js'
+import { dailyOf, dailyText } from '../lib/daily.js'
 import { fullDate, isDate } from '../lib/dates.js'
 import { IS_CLOUD, NOTE_FIELDS } from '../lib/store.js'
-import { refOf } from './NoteList.jsx'
+import { refOf } from '../lib/export.js'
 
 const TEXT = ['title', ...NOTE_FIELDS.map((f) => f.id)]
 const AUTO_GROW = globalThis.CSS?.supports?.('field-sizing', 'content')
@@ -46,6 +47,7 @@ export default function NoteEditor({ draft, original, today, setDraft, onClose, 
   // 절은 한 장만 고른 노트에만 적습니다.
   const setChapters = (chapter, to) => set(to > chapter ? { chapter, chapterTo: to, verse: '' } : { chapter, chapterTo: undefined })
   const last = bookOf(draft.book).chapters
+  const daily = dailyOf(draft) && dailyText(dailyOf(draft))
   const empty = TEXT.every((k) => !draft[k].trim())
   const dirty = original ? [...Object.keys(original), 'chapterTo'].some((k) => original[k] !== draft[k]) : !empty
 
@@ -73,7 +75,7 @@ export default function NoteEditor({ draft, original, today, setDraft, onClose, 
         {original && (
           <button type="button" className="icon-btn !text-danger" aria-label="노트 삭제" title="삭제" onClick={remove}><Icon name="trash" /></button>
         )}
-        <a href={jwUrl(draft.book, draft.chapter)} target="_blank" rel="noreferrer" className="icon-btn" aria-label={`${labelOf(draft.book, draft.chapter)} jw.org에서 읽기`} title="jw.org에서 읽기">
+        <a href={daily?.url || jwUrl(draft.book, draft.chapter)} target="_blank" rel="noreferrer" className="icon-btn" aria-label={`${labelOf(draft.book, draft.chapter)} jw.org에서 읽기`} title="jw.org에서 읽기">
           <Icon name="bible" />
         </a>
         <button type="button" className="btn-primary mr-2 ml-1 sm:mr-0" disabled={empty || !dirty} onClick={onSave}>저장</button>
@@ -81,12 +83,15 @@ export default function NoteEditor({ draft, original, today, setDraft, onClose, 
 
       <div className="mt-6 flex items-end justify-between gap-3">
         <div className="min-w-0">
+          {dailyOf(draft) && <div className="mb-2"><DailyBadge /></div>}
           <p className="text-sm text-muted">{fullDate(draft.date)}</p>
           <p className="title mt-1">{refOf(draft)}</p>
         </div>
-        <button type="button" className="btn shrink-0" aria-expanded={placing} aria-controls="note-place" onClick={() => setPlacing(!placing)}>
-          {placing ? '접기' : '구절·날짜'}
-        </button>
+        {!dailyOf(draft) && (
+          <button type="button" className="btn shrink-0" aria-expanded={placing} aria-controls="note-place" onClick={() => setPlacing(!placing)}>
+            {placing ? '접기' : '구절·날짜'}
+          </button>
+        )}
       </div>
 
       {placing && (

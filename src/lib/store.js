@@ -296,3 +296,8 @@ export const newNote = (date, book = 1, chapter = 1) => ({
   title: '',
   ...Object.fromEntries(NOTE_FIELDS.map((f) => [f.id, ''])),
 })
+
+export const newDailyNote = ({ date, book, chapter, verse }) => {
+  const note = newNote(date, book, chapter)
+  return { ...note, id: `daily-${date}-${note.id}`, verse }
+}

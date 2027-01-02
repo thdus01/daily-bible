@@ -2,7 +2,7 @@ import { Icon, Mark } from './ui.jsx'
 import { MARKS } from './lib/schedule.js'
 
 // 오늘 화면의 밤 풍경. 오늘 분량을 읽을수록 달이 떠오릅니다.
-export default function Hero({ date, dayLabel, title, done, total, mark, daily, message }) {
+export default function Hero({ date, dayLabel, title, done, total, mark, daily, dailyNoted, onDailyNote, message }) {
   const ratio = total ? done / total : 0
   const full = total > 0 && done === total
   return (
@@ -26,13 +26,20 @@ export default function Hero({ date, dayLabel, title, done, total, mark, daily, 
           </p>
         )}
         {daily && (
-          <a href={daily.url} target="_blank" rel="noreferrer" aria-label={`오늘의 성구 ${daily.ref}, 성구와 해설 읽기`} className="mt-4 -mb-1 block w-fit max-w-[78%] rounded-lg py-1 focus-visible:!outline-white">
-            <span className="block text-[13px] font-semibold text-moonlight">오늘의 성구</span>
-            <span className="mt-0.5 block font-serif text-[19px] leading-snug">{daily.ref}</span>
-            <span className="mt-1.5 flex items-center gap-0.5 text-[13px] font-semibold text-moonlight">성구와 해설 읽기<Icon name="right" className="size-4" /></span>
-          </a>
+          <div className="mt-5">
+            <h2 className="text-[13px] font-semibold text-moonlight">오늘의 성구</h2>
+            <p className="mt-0.5 max-w-[78%] font-serif text-[19px] leading-snug">{daily.ref}</p>
+            <div className="-mb-2 flex gap-x-5 text-[13px] font-semibold text-moonlight">
+              <a href={daily.url} target="_blank" rel="noreferrer" aria-label={`${daily.ref} 해설 읽기`} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg focus-visible:!outline-white">
+                <Icon name="bible" className="size-4" />해설 읽기
+              </a>
+              <button onClick={onDailyNote} aria-label={`${daily.ref} ${dailyNoted ? '노트 이어 쓰기' : '노트 쓰기'}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg focus-visible:!outline-white">
+                <Icon name="notes" className="size-4" />{dailyNoted ? '노트 이어 쓰기' : '노트 쓰기'}
+              </button>
+            </div>
+          </div>
         )}
-        <div className={`mt-auto ${daily ? 'pt-7' : 'pt-14'}`}>
+        <div className={`mt-auto ${daily ? 'pt-6' : 'pt-14'}`}>
           <p className="text-sm font-medium" aria-live="polite">{message}</p>
           {total > 0 && (
             <div aria-hidden="true" className="mt-2.5 flex gap-1.5">

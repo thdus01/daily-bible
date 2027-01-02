@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { addDays, fromISO, longDate, streakOf, WEEK } from '../lib/dates.js'
 import { countChapters, jwUrlOf, parseKey, TOTAL, unitOf } from '../lib/bible.js'
-import { dailyText } from '../lib/daily.js'
+import { dailyOf, dailyText } from '../lib/daily.js'
 import { dateOf, dayTitle, indexOn, itemLabel, SCHEDULE, unreadOf } from '../lib/schedule.js'
 import { readKeys, toggleChapter, unreadKeys } from '../lib/store.js'
 import { canShare, download, needsBackup, share, snooze } from '../lib/backup.js'
@@ -10,7 +10,7 @@ import { Bar, CheckMark, Icon, Mark, percent } from '../ui.jsx'
 
 const MISSED_SHOWN = 5
 
-export default function Today({ data, setData, today, writeNote }) {
+export default function Today({ data, setData, today, writeNote, writeDaily }) {
   const [ahead, setAhead] = useState(0)
   const [showAll, setShowAll] = useState(false)
   const [undo, setUndo] = useState(null)
@@ -28,6 +28,8 @@ export default function Today({ data, setData, today, writeNote }) {
   const shown = showAll ? missed : missed.slice(0, MISSED_SHOWN)
   const next = Math.max(0, index + 1)
   const upcoming = SCHEDULE.slice(next, next + ahead)
+
+  const daily = dailyText(today)
 
   const markDay = (day, date) => {
     const keys = unreadOf(data, day)
@@ -88,7 +90,9 @@ export default function Today({ data, setData, today, writeNote }) {
         done={plan ? plan.keys.length - left : 0}
         total={plan ? plan.keys.length : 0}
         mark={plan?.mark}
-        daily={dailyText(today)}
+        daily={daily}
+        dailyNoted={data.notes.some((n) => dailyOf(n) === today)}
+        onDailyNote={() => writeDaily(daily)}
         message={message}
       />
       <div className="mt-5" />

@@ -32,7 +32,7 @@ export function ConfirmHost() {
       }}
       className="m-auto w-[min(24rem,calc(100vw-2.5rem))] rounded-3xl bg-surface p-6 text-ink backdrop:bg-black/50"
     >
-      <p id="confirm-message" className="leading-relaxed">{item.message}</p>
+      <p id="confirm-message" className="leading-relaxed whitespace-pre-line">{item.message}</p>
       <div className="mt-5 flex flex-wrap justify-end gap-2">
         <button className="btn" autoFocus onClick={() => finish(false)}>취소</button>
         {item.otherLabel && <button className="btn" onClick={() => finish('other')}>{item.otherLabel}</button>}

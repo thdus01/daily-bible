@@ -1,5 +1,8 @@
+import { BOOKS } from './bible.js'
+
 // 오늘의 성구: 「날마다 성경을 검토함」의 날짜별 성구 이름입니다. 한 줄이 한 달입니다.
-// 성구와 해설 글은 저작권이 있어 담지 않고, 워치타워 온라인 라이브러리로 연결합니다.
+// 성구와 해설 글은 저작권이 있어 담지 않고 링크로 연결합니다.
+// jw.org/finder 주소는 JW Library가 있으면 앱에서, 없으면 웹(워치타워 온라인 라이브러리)에서 열립니다.
 // 해가 바뀌면 YEAR와 목록을 새로 넣습니다. 목록이 없는 해에는 화면에 나오지 않습니다.
 const YEAR = 2027
 const REFS = `
@@ -17,8 +20,18 @@ const REFS = `
 이사야 41:10|야고보서 4:8|마태복음 24:36, 37|요한복음 7:5|베드로 후서 1:20, 21|시편 31:5|요한복음 10:14, 15|디모데 전서 3:1|시편 119:176|이사야 65:17|로마서 5:8|베드로 전서 5:10|민수기 12:13|히브리서 10:24, 25|사도행전 1:7|창세기 3:15|잠언 3:27|베드로 후서 3:13|마태복음 5:11|요한복음 10:30|이사야 43:12|고린도 후서 2:6-8|사도행전 12:5|다니엘 9:23|요한 1서 1:8|마가복음 13:13|마태복음 6:33|마태복음 10:22|시편 37:25|베드로 전서 2:12|베드로 전서 4:14
 `.trim().split('\n').map((line) => line.split('|'))
 
+// '디모데 전서 2:3, 4' → { book: 54, chapter: 2, verse: '3, 4' }. 한 장뿐인 책은 '유다서 6'처럼 절만 있습니다.
+function placeOf(ref) {
+  const [, name, chapter = 1, verse] = ref.match(/^(.*?) (?:(\d+):)?(\d[\d, -]*)$/)
+  return { book: BOOKS.find((b) => b.name === name).id, chapter: Number(chapter), verse }
+}
+
+// 성구 노트는 id가 'daily-날짜-'로 시작합니다. 그 날짜를 돌려주고, 다른 노트면 undefined입니다.
+// (id에 넣어 두면 예전 버전의 앱과 동기화해도 표시가 지워지지 않습니다.)
+export const dailyOf = (note) => note.id.match(/^daily-(\d{4}-\d{2}-\d{2})/)?.[1]
+
 export function dailyText(date) {
   const [y, m, d] = date.split('-').map(Number)
   const ref = y === YEAR && REFS[m - 1]?.[d - 1]
-  return ref ? { ref, url: `https://wol.jw.org/ko/wol/dt/r8/lp-ko/${y}/${m}/${d}` } : null
+  return ref ? { date, ref, ...placeOf(ref), url: `https://www.jw.org/finder?wtlocale=KO&alias=daily-text&date=${date.replaceAll('-', '')}` } : null
 }

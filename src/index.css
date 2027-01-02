@@ -140,3 +140,29 @@
     .moon { transition: none; }
   }
 }
+
+/* 노트 내보내기: 화면에서는 숨기고, 내보내기 창이 열려 있을 때만 인쇄합니다. 다크 모드여도 흰 종이에 씁니다. */
+.notes-paper { display: none; }
+@page {
+  size: A4;
+  margin: 22mm 22mm 20mm;
+  @bottom-center { content: counter(page) ' / ' counter(pages); font: 9pt sans-serif; color: #7785a3; }
+}
+@media print {
+  html:has(.print-notes) { color-scheme: light !important; background: #fff; }
+  body.print-notes { background: #fff; }
+  body.print-notes > :not(.notes-paper) { display: none !important; }
+  body.print-notes > .notes-paper { display: block; font-size: 10.5pt; line-height: 1.75; color: #13203a; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .notes-paper header { margin-bottom: 9mm; padding-bottom: 5mm; border-bottom: 1.5pt solid #24437e; }
+  .notes-paper header p { margin-top: 1.5mm; font-size: 10pt; color: #566380; }
+  .notes-paper h1 { font: 700 24pt/1.3 var(--font-serif, 'Gowun Batang', serif); color: #24437e; }
+  .notes-paper h2 { margin-top: 0.8mm; font: 700 15.5pt/1.4 var(--font-serif, 'Gowun Batang', serif); }
+  .notes-paper h3 { font-size: 9.5pt; font-weight: 650; color: #24437e; break-after: avoid; }
+  .notes-paper article + article { margin-top: 8mm; padding-top: 8mm; border-top: 0.6pt solid #d5dded; }
+  .notes-paper .head { break-inside: avoid; break-after: avoid; }
+  .notes-paper .meta { display: flex; align-items: center; justify-content: space-between; font-size: 9pt; color: #566380; }
+  .notes-paper .meta b { padding: 0 7pt; border: 0.6pt solid #9fb3d8; border-radius: 9pt; font-weight: 600; line-height: 1.7; color: #24437e; }
+  .notes-paper .ref { font-size: 10pt; color: #566380; }
+  .notes-paper section { margin-top: 3.6mm; }
+  .notes-paper section p { margin-top: 0.4mm; white-space: pre-line; orphans: 3; widows: 3; }
+}

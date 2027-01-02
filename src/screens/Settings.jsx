@@ -6,12 +6,14 @@ import { fullDate, isDate } from '../lib/dates.js'
 import { countChapters } from '../lib/bible.js'
 import { endDate, SCHEDULE } from '../lib/schedule.js'
 import { IS_CLOUD, normalize, startNewRound } from '../lib/store.js'
-import { DateField } from '../ui.jsx'
+import { getTheme, setTheme, THEMES } from '../lib/theme.js'
+import { DateField, Segments } from '../ui.jsx'
 import { canShare, download, lastBackup, share } from '../lib/backup.js'
 import { keepBefore } from '../lib/vault.js'
 
 export default function Settings({ data, setData, today, sync }) {
   const [message, setMessage] = useState('')
+  const [theme, pickTheme] = useState(getTheme)
   const { startDate } = data.settings
 
   const save = async (send) => {
@@ -63,6 +65,23 @@ export default function Settings({ data, setData, today, sync }) {
         <p className="mt-3 text-sm text-muted">{fullDate(endDate(startDate))}에 마칩니다. 시작일을 바꿔도 읽은 기록은 그대로입니다.</p>
       </section>
 
+      {!IS_CLOUD && (
+        <section className="card mt-4 p-5">
+          <h2 className="font-bold">화면 모드</h2>
+          <p className="mt-1 text-sm leading-relaxed text-muted">“기기 설정”을 고르면 휴대폰이나 PC의 다크 모드를 따라갑니다. 이 기기에만 적용됩니다.</p>
+          <Segments
+            label="화면 모드"
+            className="mt-4"
+            options={THEMES}
+            value={theme}
+            onChange={(id) => {
+              setTheme(id)
+              pickTheme(id)
+            }}
+          />
+        </section>
+      )}
+
       {sync && <Database sync={sync} />}
 
       <section className="card mt-4 p-5">
@@ -93,7 +112,7 @@ export default function Settings({ data, setData, today, sync }) {
           className="btn mt-4"
           disabled={!Object.keys(data.read).length}
           onClick={async () => {
-            if (await ask(`${data.round + 1}번째 통독을 시작할까요? 지금까지의 읽기 체크가 모두 비워지고 시작일이 오늘로 바뀝니다.`, '시작')) {
+            if (await ask(`${data.round + 1}번째 통독을 시작할까요?\n\n지금까지 읽은 ${countChapters(Object.keys(data.read)).toLocaleString()}장의 체크가 모두 비워지고, 시작일이 오늘로 바뀝니다. 날짜별 기록과 노트는 남습니다.`, '시작하기')) {
               setData((d) => startNewRound(d, today))
               setMessage('')
             }
