@@ -60,7 +60,7 @@ export default function Hero({ date, dayLabel, title, done, total, mark, daily, 
 const RISE = { night: 14, morning: 28, day: 46, evening: 28 }
 
 const CLOUD = 'M0 30a15 15 0 0 1 14-15 24 24 0 0 1 45-5 18 18 0 0 1 28 9 11 11 0 0 1 0 24H14A13 13 0 0 1 0 30z'
-const CLOUDS = [[300, 30, 0.5, 0.95], [246, 4, 0.34, 0.75], [262, 92, 0.4, 0.85]]
+const CLOUDS = [[300, 30, 0.5, 0.95], [246, 4, 0.34, 0.75], [312, 130, 0.4, 0.85]]
 
 // 글자와 겹치지 않도록 오른쪽과 아래쪽에 둡니다.
 const STARS = [
