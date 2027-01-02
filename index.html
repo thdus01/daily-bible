@@ -14,39 +14,84 @@
     <meta name="theme-color" content="#111f43" />
     <title>매일 성경읽기</title>
     <meta name="claude:search" content="매일 성경읽기: 1년 성경 읽기 계획표에 따라 날마다 읽을 장을 체크하고 느낀점과 연구 노트를 적는 앱. 남색 화면에 오늘 분량, 밀린 부분, 월별 달력, 66권 진행률이 나온다. Bible reading plan tracker and study journal." />
+    <script>
+      // 시간대에 맞는 스플래시를 고릅니다. 아침 6~8시, 낮 8~18시, 저녁 18~20시, 나머지는 밤입니다.
+      // 오늘 화면도 같은 기준을 씁니다(src/lib/dates.js의 timeOfDay). 바꿀 때는 함께 바꿉니다.
+      document.documentElement.dataset.time = ((h) => (h < 6 || h >= 20 ? 'night' : h < 8 ? 'morning' : h < 18 ? 'day' : 'evening'))(new Date().getHours())
+    </script>
     <style>
-      /* 스플래시: 앱 코드가 준비되기 전에도 바로 보이도록 여기에 둡니다. */
+      /* 스플래시: 앱 코드가 준비되기 전에도 바로 보이도록 여기에 둡니다. 같은 호수의 하루를 색만 바꿔 그립니다. */
       #splash {
+        --sky-a: #0c1736; --sky-b: #182e5d; --sky-c: #26457f; --sky-d: #31549a; --sky-e: #3a5fa6;
+        --far: #2b4a86; --water-a: #35579a; --water-b: #223f78; --water-c: #101f42; --glint: #dfe9ff; --near: #0e1b3b;
         position: fixed; inset: 0; z-index: 50; overflow: hidden;
-        background: linear-gradient(#111f43, #3a5fa6); color: #fff; text-align: center;
+        background: var(--sky-a); color: #fff; text-align: center;
         transition: opacity 0.45s ease;
+      }
+      [data-time='morning'] #splash {
+        --sky-a: #14264f; --sky-b: #35548f; --sky-c: #8b93bd; --sky-d: #e5b6a4; --sky-e: #ffe0b0;
+        --far: #949cb8; --water-a: #f3cfae; --water-b: #8f9cc6; --water-c: #1c3364; --glint: #fff3d6; --near: #162a56;
+        --sun: #fffaf0; --glow: #ffe6b0;
+      }
+      [data-time='day'] #splash {
+        --sky-a: #1a529c; --sky-b: #2a69b0; --sky-c: #4a8dcf; --sky-d: #8fc3ec; --sky-e: #d3ebfa;
+        --far: #73a5cb; --water-a: #a9d6ef; --water-b: #5ba0d2; --water-c: #25619f; --glint: #fff; --near: #1d4f86;
+        --sun: #fffdf0; --glow: #fff3c0;
+      }
+      [data-time='evening'] #splash {
+        --sky-a: #2a2557; --sky-b: #67407c; --sky-c: #b5577a; --sky-d: #ee8560; --sky-e: #ffc27a;
+        --far: #93617a; --water-a: #f0a071; --water-b: #a35a7e; --water-c: #2c2454; --glint: #ffe2b0; --near: #231c48;
+        --sun: #ffe9c2; --glow: #ffb066;
       }
       #splash.hide { opacity: 0; pointer-events: none; }
       #splash p { position: absolute; inset: 24% 0 auto; margin: 0; }
-      #splash b { display: block; font: 700 36px/1.3 'Gowun Batang', 'Nanum Myeongjo', AppleMyungjo, Batang, serif; }
-      #splash span { display: block; margin-top: 8px; font: 16px/1.5 Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; color: #d3e0fa; }
-      #splash i {
-        position: absolute; left: calc(50% - 44px); bottom: 34%; width: 88px; height: 88px; border-radius: 50%;
-        background: #f4f7ff; box-shadow: 0 0 56px 14px rgb(200 220 255 / 0.45);
-        animation: rise 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
-      }
-      #splash svg { position: absolute; inset: auto 0 0; width: 100%; height: 38%; }
-      @keyframes rise { from { transform: translateY(150px); } to { transform: none; } }
+      #splash b { display: block; font: 700 37px/1.3 'Gowun Batang', 'Nanum Myeongjo', AppleMyungjo, Batang, serif; text-shadow: 0 2px 18px rgb(10 22 56 / 0.35); }
+      #splash span { display: block; margin-top: 8px; font: 500 15px/1.5 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; letter-spacing: 0.04em; color: #f1f5ff; }
+      #splash svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+      #splash .moon, #splash .sun { animation: rise 1.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      #splash .sun, #splash .clouds, [data-time='morning'] #splash .moon, [data-time='day'] #splash .moon, [data-time='day'] #splash .stars, [data-time='evening'] #splash .moon { display: none; }
+      [data-time='morning'] #splash .sun, [data-time='day'] #splash .sun, [data-time='evening'] #splash .sun, [data-time='day'] #splash .clouds { display: inline; }
+      [data-time='day'] #splash .at { transform: translateY(-182px) scale(0.84); }
+      [data-time='evening'] #splash .sun { animation-name: set; }
+      #splash .stars { animation: appear 1s both; }
+      [data-time='morning'] #splash .stars, [data-time='evening'] #splash .stars { clip-path: inset(0 0 72% 0); }
+      #splash .clouds { animation: drift 2.5s ease-out both; }
+      #splash .glint rect { transform-box: fill-box; transform-origin: center; animation: glint 0.8s ease-in-out 3 alternate both; }
+      #splash .glint rect:nth-child(even) { animation-delay: 0.2s; }
+      @keyframes rise { from { transform: translateY(70px); } to { transform: none; } }
+      @keyframes set { from { transform: translateY(-34px); } to { transform: none; } }
+      @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes drift { from { transform: translateX(-14px); } to { transform: none; } }
+      @keyframes glint { from { transform: scaleX(0.7); } to { transform: none; } }
       @media (prefers-reduced-motion: reduce) {
         #splash { transition: none; }
-        #splash i { animation: none; }
+        #splash * { animation: none !important; }
       }
     </style>
   </head>
   <body>
     <div id="splash" aria-hidden="true">
-      <p><b>매일 성경읽기</b><span>1년 성경 읽기 계획</span></p>
-      <i></i>
-      <svg viewBox="0 0 400 120" preserveAspectRatio="none">
-        <path fill="#2f5090" d="M0 42C50 20 88 10 132 24s74 30 122 10 92-36 146-18v104H0z" />
-        <path fill="#213c72" d="M0 70c46-18 92-16 142-2s98 14 146-4 78-18 112-10v66H0z" />
-        <path fill="#172b57" d="M0 94c60-12 120-6 190 2s150 2 210-10v34H0z" />
+      <svg viewBox="0 0 393 852" preserveAspectRatio="xMidYMax meet">
+        <defs>
+          <linearGradient id="sp-sky" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-120" y2="618"><stop offset="0" style="stop-color: var(--sky-a)" /><stop offset="0.52" style="stop-color: var(--sky-b)" /><stop offset="0.74" style="stop-color: var(--sky-c)" /><stop offset="0.9" style="stop-color: var(--sky-d)" /><stop offset="1" style="stop-color: var(--sky-e)" /></linearGradient>
+          <linearGradient id="sp-water" x2="0" y2="1"><stop offset="0" style="stop-color: var(--water-a)" /><stop offset="0.3" style="stop-color: var(--water-b)" /><stop offset="1" style="stop-color: var(--water-c)" /></linearGradient>
+          <radialGradient id="sp-glow"><stop offset="0" style="stop-color: var(--sun)" stop-opacity=".95" /><stop offset=".3" style="stop-color: var(--glow)" stop-opacity=".5" /><stop offset="1" style="stop-color: var(--glow)" stop-opacity="0" /></radialGradient>
+          <radialGradient id="sp-halo"><stop offset=".25" stop-color="#dfe9ff" stop-opacity=".5" /><stop offset=".55" stop-color="#b9cffb" stop-opacity=".16" /><stop offset="1" stop-color="#b9cffb" stop-opacity="0" /></radialGradient>
+          <radialGradient id="sp-moon" cx=".38" cy=".35" r=".8"><stop offset="0" stop-color="#fffdf5" /><stop offset=".7" stop-color="#f3f1ea" /><stop offset="1" stop-color="#d9dfee" /></radialGradient>
+          <filter id="sp-soft"><feGaussianBlur stdDeviation="1.6" /></filter>
+          <path id="sp-cloud" fill="#fff" d="M0 30a15 15 0 0 1 14-15 24 24 0 0 1 45-5 18 18 0 0 1 28 9 11 11 0 0 1 0 24H14A13 13 0 0 1 0 30z" />
+        </defs>
+        <rect x="-2400" y="-2400" width="5200" height="3060" fill="url(#sp-sky)" />
+        <g class="stars" fill="#fff"><g id="sp-stars"><circle cx="97" cy="72" r="1" opacity="0.6" /><circle cx="42" cy="28" r="1.4" opacity="0.9" /><circle cx="310" cy="417" r="0.8" opacity="0.6" /><circle cx="320" cy="155" r="0.7" opacity="0.8" /><circle cx="312" cy="436" r="0.8" opacity="0.4" /><circle cx="117" cy="471" r="1" opacity="0.4" /><circle cx="236" cy="369" r="1.4" opacity="0.5" /><circle cx="101" cy="164" r="1.4" opacity="0.8" /><circle cx="11" cy="170" r="1" opacity="0.8" /><circle cx="69" cy="177" r="0.7" opacity="0.4" /><circle cx="182" cy="539" r="1.4" opacity="0.6" /><circle cx="384" cy="120" r="1" opacity="0.9" /><circle cx="230" cy="349" r="0.8" opacity="0.8" /><circle cx="46" cy="50" r="0.8" opacity="0.5" /><circle cx="54" cy="506" r="1" opacity="0.6" /><circle cx="24" cy="382" r="1" opacity="0.8" /><circle cx="370" cy="27" r="1" opacity="0.5" /><circle cx="66" cy="358" r="1.4" opacity="0.7" /><circle cx="37" cy="340" r="1" opacity="0.5" /><circle cx="102" cy="331" r="0.8" opacity="0.5" /><circle cx="12" cy="41" r="0.8" opacity="0.6" /><circle cx="311" cy="539" r="1.4" opacity="0.4" /><circle cx="378" cy="239" r="0.8" opacity="0.4" /><circle cx="31" cy="403" r="1.4" opacity="0.7" /><circle cx="64" cy="39" r="1" opacity="0.7" /><circle cx="129" cy="37" r="1.4" opacity="0.5" /><circle cx="384" cy="358" r="0.8" opacity="0.6" /><circle cx="22" cy="238" r="0.8" opacity="0.7" /><circle cx="169" cy="131" r="0.8" opacity="0.4" /><circle cx="104" cy="145" r="0.8" opacity="0.8" /><circle cx="165" cy="155" r="1" opacity="0.4" /><circle cx="358" cy="313" r="1.4" opacity="0.6" /><circle cx="348" cy="359" r="0.7" opacity="0.6" /><circle cx="43" cy="128" r="1.4" opacity="0.8" /><circle cx="357" cy="194" r="1" opacity="0.8" /><circle cx="207" cy="360" r="1" opacity="0.5" /><circle cx="332" cy="164" r="0.8" opacity="0.4" /><circle cx="347" cy="85" r="1" opacity="0.7" /><circle cx="31" cy="105" r="1" opacity="0.7" /><circle cx="289" cy="502" r="0.8" opacity="0.8" /><circle cx="88" cy="100" r="1.4" opacity="0.8" /><circle cx="52" cy="441" r="1" opacity="0.8" /><circle cx="84" cy="369" r="1" opacity="0.8" /><circle cx="353" cy="247" r="0.7" opacity="0.4" /><circle cx="334" cy="335" r="0.8" opacity="0.4" /><circle cx="38" cy="477" r="0.7" opacity="0.5" /><circle cx="139" cy="57" r="1.4" opacity="0.6" /><circle cx="85" cy="528" r="1" opacity="0.5" /><circle cx="44" cy="78" r="1.4" opacity="0.8" /><circle cx="146" cy="540" r="1" opacity="0.8" /><circle cx="301" cy="53" r="0.8" opacity="0.7" /><circle cx="359" cy="268" r="0.7" opacity="0.8" /><circle cx="71" cy="474" r="0.8" opacity="0.7" /><circle cx="131" cy="467" r="1" opacity="0.6" /><circle cx="349" cy="389" r="0.7" opacity="0.7" /><circle cx="54" cy="76" r="1.4" opacity="0.6" /><circle cx="37" cy="146" r="1" opacity="0.5" /><circle cx="297" cy="533" r="0.7" opacity="0.7" /><circle cx="238" cy="182" r="1" opacity="0.8" /><path transform="translate(74 150) scale(1.1)" d="M0-6C.5-1.5 1.5-.5 6 0 1.500.5.5 1.500 0 6-.5 1.500-1.500.5-6 0-1.500-.5-.5-1.500 0-6z" /><path transform="translate(322 112) scale(0.8)" d="M0-6C.5-1.5 1.5-.5 6 0 1.500.5.5 1.500 0 6-.5 1.500-1.500.5-6 0-1.500-.5-.5-1.500 0-6z" /><path transform="translate(330 420) scale(0.7)" d="M0-6C.5-1.5 1.5-.5 6 0 1.500.5.5 1.500 0 6-.5 1.500-1.500.5-6 0-1.500-.5-.5-1.500 0-6z" /></g><use href="#sp-stars" x="-1179" /><use href="#sp-stars" x="-786" /><use href="#sp-stars" x="-393" /><use href="#sp-stars" x="393" /><use href="#sp-stars" x="786" /><use href="#sp-stars" x="1179" /></g>
+        <g class="moon"><circle cx="196.5" cy="470" r="132" fill="url(#sp-halo)" /><circle cx="196.5" cy="470" r="44" fill="url(#sp-moon)" /><g fill="#c3cde4" opacity=".24" filter="url(#sp-soft)"><circle cx="183" cy="459" r="9" /><circle cx="211" cy="474" r="12" /><circle cx="190" cy="490" r="6" /><circle cx="205" cy="448" r="4.500" /></g></g>
+        <g class="sun"><g class="at" style="transform-origin: 196.5px 610px"><circle cx="196.5" cy="610" r="190" fill="url(#sp-glow)" /><circle cx="196.5" cy="610" r="51" style="fill: var(--sun)" /></g></g>
+        <g class="clouds"><g id="sp-clouds"><use href="#sp-cloud" transform="translate(24 455) scale(0.95)" opacity="0.9" /><use href="#sp-cloud" transform="translate(282 392) scale(0.85)" opacity="0.85" /><use href="#sp-cloud" transform="translate(238 520) scale(1.1)" opacity="0.8" /><use href="#sp-cloud" transform="translate(60 112) scale(0.7)" opacity="0.5" /><use href="#sp-cloud" transform="translate(270 90) scale(0.6)" opacity="0.45" /></g><use href="#sp-clouds" x="-1179" /><use href="#sp-clouds" x="-786" /><use href="#sp-clouds" x="-393" /><use href="#sp-clouds" x="393" /><use href="#sp-clouds" x="786" /><use href="#sp-clouds" x="1179" /></g>
+        <g style="fill: var(--far)"><path id="sp-far" d="M0 612c34-26 66-34 98-12s46 12 60 12h78c20 0 40-34 74-30s52 14 83.500 30v10H-.5V612z" /><use href="#sp-far" x="-1179" /><use href="#sp-far" x="-786" /><use href="#sp-far" x="-393" /><use href="#sp-far" x="393" /><use href="#sp-far" x="786" /><use href="#sp-far" x="1179" /></g>
+        <rect x="-2400" y="618" width="5200" height="260" fill="url(#sp-water)" />
+        <g class="glint" style="fill: var(--glint)"><rect x="151" y="624" width="91" height="3" rx="1.5" opacity="0.95" /><rect x="163" y="637" width="68" height="3" rx="1.5" opacity="0.8" /><rect x="146" y="652" width="84" height="3" rx="1.5" opacity="0.6" /><rect x="172" y="669" width="62" height="3" rx="1.5" opacity="0.45" /><rect x="160" y="689" width="58" height="3" rx="1.5" opacity="0.3" /><rect x="182" y="712" width="40" height="3" rx="1.5" opacity="0.2" /></g>
+        <g style="fill: var(--near)"><path id="sp-near" d="M0 790c70-24 140-20 205-6s126 16 188.500 6v90H-.5v-90z" /><use href="#sp-near" x="-1179" /><use href="#sp-near" x="-786" /><use href="#sp-near" x="-393" /><use href="#sp-near" x="393" /><use href="#sp-near" x="786" /><use href="#sp-near" x="1179" /></g>
       </svg>
+      <p><b>매일 성경읽기</b><span>1년 성경 읽기 계획</span></p>
     </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>

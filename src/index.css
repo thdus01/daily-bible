@@ -83,7 +83,8 @@
   --color-mark-blue: var(--mark-blue);
   --color-mark-red-on: var(--mark-red-on);
   --color-mark-blue-on: var(--mark-blue-on);
-  --color-moonlight: #ffe0a0;
+  --color-moonlight: var(--moonlight, #ffe0a0);
+  --color-sky-ink: var(--sky-ink, #fff);
   --font-sans: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
   --font-serif: 'Gowun Batang', 'Nanum Myeongjo', AppleMyungjo, Batang, serif;
 }
@@ -125,17 +126,31 @@
   .title { @apply font-serif text-3xl font-bold; }
 
   .hero { background: linear-gradient(to bottom, var(--sky-1), var(--sky-2)); }
+  /* 글자가 있는 왼쪽은 짙게, 해가 있는 오른쪽 아래는 밝게 둡니다. */
+  .hero[data-time='morning'] {
+    --hill-1: #4a5990; --hill-2: #35467c; --hill-3: #20325f; --orb: #fff6e2; --orb-glow: 255 222 160; --moonlight: #ffe7b8;
+    background: radial-gradient(54% 85% at 100% 82%, #f5c3a0, rgb(214 152 160 / 0.75) 45%, transparent), linear-gradient(#1d3260, #3c4f8c 60%, #6f6b9f);
+  }
+  /* 낮에는 하늘이 밝아 글자를 남색으로 씁니다. 맨 위는 휴대폰 상태 표시줄의 흰 글자가 보이도록 조금 짙게 둡니다. */
+  .hero[data-time='day'] {
+    --hill-1: #a3d3a6; --hill-2: #84c193; --hill-3: #68ad84; --orb: #fff3b0; --orb-glow: 255 236 150; --moonlight: #0f4687; --sky-ink: #0e2a52;
+    background: linear-gradient(#3f8fd6, #7cc3f3 env(safe-area-inset-top), #b4defa 55%, #e4f4fe 80%);
+  }
+  .hero[data-time='evening'] {
+    --hill-1: #6b3f6e; --hill-2: #4b2f5f; --hill-3: #2c2250; --orb: #ffe3b8; --orb-glow: 255 176 104; --moonlight: #ffdca8;
+    background: radial-gradient(54% 85% at 100% 82%, #ffab6b, rgb(222 104 98 / 0.8) 45%, transparent), linear-gradient(#2a2557, #5b3a73 55%, #93476f);
+  }
   .moon {
     position: absolute;
     right: 6%;
     width: 3.25rem;
     height: 3.25rem;
     border-radius: 9999px;
-    background: #f4f7ff;
-    box-shadow: 0 0 32px 4px rgb(190 212 255 / 0.35);
+    background: var(--orb, #f4f7ff);
+    box-shadow: 0 0 32px 4px rgb(var(--orb-glow, 190 212 255) / 0.35);
     transition: bottom 0.9s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.9s;
   }
-  .moon-full { box-shadow: 0 0 56px 18px rgb(200 220 255 / 0.5); }
+  .moon-full { box-shadow: 0 0 56px 18px rgb(var(--orb-glow, 200 220 255) / 0.5); }
   @media (prefers-reduced-motion: reduce) {
     .moon { transition: none; }
   }

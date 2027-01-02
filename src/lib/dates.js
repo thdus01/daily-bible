@@ -36,6 +36,24 @@ export function useToday() {
   return today
 }
 
+// 하늘 그림에 쓰는 시간대. index.html의 스플래시와 기준이 같아야 합니다.
+export const timeOfDay = (h) => (h < 6 || h >= 20 ? 'night' : h < 8 ? 'morning' : h < 18 ? 'day' : 'evening')
+
+// 앱을 켜 둔 채 시간이 지나도 하늘이 바뀌도록 합니다.
+export function useTimeOfDay() {
+  const [time, setTime] = useState(() => timeOfDay(new Date().getHours()))
+  useEffect(() => {
+    const tick = () => setTime(timeOfDay(new Date().getHours()))
+    const timer = setInterval(tick, 30000)
+    document.addEventListener('visibilitychange', tick)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', tick)
+    }
+  }, [])
+  return time
+}
+
 // 오늘 아직 읽지 않았다면 어제까지의 연속 일수를 보여 줍니다.
 export function streakOf(log, today) {
   let day = log[today]?.length ? today : addDays(today, -1)
